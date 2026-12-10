@@ -1,4 +1,14 @@
 <resources>
     <string name="app_name" formatted="false">"Тестовое приложение"</string>
     <string name="lobby_title">Игровое лобби</string>
+    <string name="catalog_title">Каталог</string>
+    <string name="catalog_search">Поиск</string>
+    <string name="catalog_clear_search">Очистить</string>
+    <string name="catalog_empty">Ничего не найдено</string>
+    <string name="forest_map_title">Карта леса</string>
+    <string name="forest_map_description">Показывает лесные тропы и ориентиры.</string>
+    <string name="sea_map_title">Карта моря</string>
+    <string name="sea_map_description">Показывает береговую линию и морские маршруты.</string>
+    <string name="compass_title">Компас</string>
+    <string name="compass_description">Помогает определить стороны света.</string>
 </resources>
