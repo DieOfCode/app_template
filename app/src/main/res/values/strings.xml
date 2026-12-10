@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name" formatted="false">"Тестовое приложение"</string>
+    <string name="lobby_title">Игровое лобби</string>
+</resources>
