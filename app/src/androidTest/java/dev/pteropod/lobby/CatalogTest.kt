@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -15,10 +16,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.pteropod.verification.captureScreen
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +33,7 @@ class CatalogTest {
 
     private val catalog = "Каталог"
     private val search = "Поиск"
+    private val reset = "Сбросить"
     private val forestMap = "Карта леса"
     private val seaMap = "Карта моря"
     private val compass = "Компас"
@@ -46,7 +49,11 @@ class CatalogTest {
         composeRule.onNodeWithText(search, useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNode(hasSetTextAction()).assertIsDisplayed()
         composeRule.onNode(verticalList, useUnmergedTree = true).assertIsDisplayed()
+        assertResetAbsent()
         composeRule.onNodeWithText(emptyResult).assertDoesNotExist()
+        card(forestMap).assertIsDisplayed()
+        composeRule.waitForIdle()
+        captureScreen("606bf47abbb64a1a9e36bb436efbede9")
 
         for (title in cardTitles) {
             assertCardDisplayed(title)
@@ -55,7 +62,7 @@ class CatalogTest {
     }
 
     @Test
-    fun searchFiltersTitlesIgnoringCaseAndClearingRestoresCards() {
+    fun resetRestoresCardsAfterMatchingAndNonMatchingSearches() {
         openCatalog()
         val field = composeRule.onNode(hasSetTextAction())
         field.performTextInput("рТа")
@@ -72,6 +79,9 @@ class CatalogTest {
         assertCardAbsent(compass)
         composeRule.onNodeWithText(emptyResult).assertDoesNotExist()
 
+        clickResetBelowSearch()
+        assertSearchReset()
+
         field.performTextReplacement("яЯяЯя")
 
         composeRule.onNodeWithText(emptyResult).assertIsDisplayed()
@@ -79,12 +89,35 @@ class CatalogTest {
             assertCardAbsent(title)
         }
 
-        field.performTextClearance()
+        clickResetBelowSearch()
+        assertSearchReset()
+    }
 
+    private fun clickResetBelowSearch() {
+        val field = composeRule.onNode(hasSetTextAction())
+        val resetButton = composeRule.onNode(hasText(reset) and hasClickAction())
+            .assertIsDisplayed()
+        assertTrue(
+            "Expected '$reset' below the search field",
+            resetButton.fetchSemanticsNode().boundsInRoot.top >=
+                field.fetchSemanticsNode().boundsInRoot.bottom,
+        )
+        resetButton.performClick()
+    }
+
+    private fun assertSearchReset() {
+        composeRule.onNode(hasSetTextAction()).assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")),
+        )
+        assertResetAbsent()
         composeRule.onNodeWithText(emptyResult).assertDoesNotExist()
         for (title in cardTitles) {
             assertCardDisplayed(title)
         }
+    }
+
+    private fun assertResetAbsent() {
+        composeRule.onNodeWithText(reset, useUnmergedTree = true).assertDoesNotExist()
     }
 
     private fun openCatalog() {
