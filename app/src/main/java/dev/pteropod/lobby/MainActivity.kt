@@ -90,16 +90,12 @@ private fun CatalogScreen() {
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.catalog_search)) },
             singleLine = true,
-            trailingIcon = if (query.isNotEmpty()) {
-                {
-                    TextButton(onClick = { query = "" }) {
-                        Text(stringResource(R.string.catalog_clear_search))
-                    }
-                }
-            } else {
-                null
-            },
         )
+        if (query.isNotEmpty()) {
+            TextButton(onClick = { query = "" }) {
+                Text(stringResource(R.string.catalog_clear_search))
+            }
+        }
         if (cards.isEmpty()) {
             Text(stringResource(R.string.catalog_empty))
         } else {
